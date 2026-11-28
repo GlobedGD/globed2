@@ -118,10 +118,6 @@ void GlobedGJBGL::setupPostInit() {
     this->setupUi();
     this->setupKeybinds();
 
-    // add ghost player
-    fields.m_ghost = std::make_shared<RemotePlayer>(0, this, fields.m_playerNode);
-    this->updateLocalIcons(std::nullopt);
-
     // disable culling if in editor
     // TODO: maybe instead figure how to get the camera and radius
     if (fields.m_editor) {
@@ -506,14 +502,34 @@ static StringSet findGlobedTags(GJBaseGameLayer* layer) {
 }
 
 void GlobedGJBGL::setupPostLevelLoad() {
-    m_fields->m_levelTags = findGlobedTags(this);
+    auto& fields = *m_fields.self();
+    fields.m_setupCompleted = true;
 
-    log::debug("Loaded level tags: {}", m_fields->m_levelTags);
+    if (!fields.m_active) {
+        return;
+    }
+
+    fields.m_levelTags = findGlobedTags(this);
+
+    log::debug("Loaded level tags: {}", fields.m_levelTags);
 
     // based on level tags, enable some things
     if (this->hasLevelTag("all-visible")) {
-        m_fields->m_forceAllPlayerVisibility = true;
+        fields.m_forceAllPlayerVisibility = true;
     }
+
+    // process deferred joins
+    auto& joins = fields.m_deferredPlayerJoins;
+    for (auto id : joins) {
+        GLOBED_ASSERT(!fields.m_players.contains(id));
+        this->doCreatePlayer(id);
+    }
+
+    joins.clear();
+
+    // create the ghost
+    fields.m_ghost = std::make_shared<RemotePlayer>(0, this, fields.m_playerNode);
+    this->updateLocalIcons(std::nullopt);
 }
 
 void GlobedGJBGL::onEnterHook() {
@@ -683,7 +699,7 @@ void GlobedGJBGL::selPostUpdate(float dt) {
     g_profilerFrame.postGameUpdate = Instant::now();
 
     auto& fields = *m_fields.self();
-    if (!fields.m_active || !fields.m_initCompleted) return;
+    if (!fields.m_active || !fields.m_initCompleted || !fields.m_setupCompleted) return;
 
     // update interpolator
     auto camPos = m_gameState.m_cameraPosition;
@@ -1070,23 +1086,25 @@ bool GlobedGJBGL::isQuitting() {
 }
 
 void GlobedGJBGL::handlePlayerJoin(int playerId) {
-    auto& sm = SettingsManager::get();
     auto& fields = *m_fields.self();
 
 #ifdef GLOBED_DEBUG
     log::debug("Player joined: {}", playerId);
 #endif
 
-    if (fields.m_players.contains(playerId)) {
+    if (fields.m_players.contains(playerId) || fields.m_deferredPlayerJoins.contains(playerId)) {
         return;
     }
 
-    auto rp = std::make_shared<RemotePlayer>(playerId, this, fields.m_playerNode);
-    rp->setForceHide(sm.isPlayerHidden(playerId));
-    fields.m_players.emplace(playerId, std::move(rp));
+    // add interpolator early
     fields.m_interpolator.addPlayer(playerId);
 
-    Core::get().onPlayerJoin(this, playerId);
+    // create objects only after setupHasCompleted, to not affect m_uniqueID
+    if (fields.m_setupCompleted) {
+        this->doCreatePlayer(playerId);
+    } else {
+        fields.m_deferredPlayerJoins.insert(playerId);
+    }
 }
 
 void GlobedGJBGL::handlePlayerLeave(int playerId, bool removeFromMap) {
@@ -1097,6 +1115,14 @@ void GlobedGJBGL::handlePlayerLeave(int playerId, bool removeFromMap) {
 #ifdef GLOBED_DEBUG
     log::debug("Player left: {}", playerId);
 #endif
+
+    fields.m_interpolator.removePlayer(playerId);
+
+    auto deferredIt = fields.m_deferredPlayerJoins.find(playerId);
+    if (deferredIt != fields.m_deferredPlayerJoins.end()) {
+        fields.m_deferredPlayerJoins.erase(deferredIt);
+        return;
+    }
 
     if (!fields.m_players.contains(playerId)) {
         return;
@@ -1110,12 +1136,22 @@ void GlobedGJBGL::handlePlayerLeave(int playerId, bool removeFromMap) {
         fields.m_players.erase(playerId);
     }
 
-    fields.m_interpolator.removePlayer(playerId);
     PlayerCacheManager::get().evictToLayer2(playerId);
 
     if (fields.m_voiceOverlay) {
         fields.m_voiceOverlay->removeStream(playerId);
     }
+}
+
+void GlobedGJBGL::doCreatePlayer(int playerId) {
+    auto& sm = SettingsManager::get();
+    auto& fields = *m_fields.self();
+
+    auto rp = std::make_shared<RemotePlayer>(playerId, this, fields.m_playerNode);
+    rp->setForceHide(sm.isPlayerHidden(playerId));
+    fields.m_players.emplace(playerId, std::move(rp));
+
+    Core::get().onPlayerJoin(this, playerId);
 }
 
 void GlobedGJBGL::handleLocalPlayerDeath(PlayerObject* obj) {
@@ -1575,7 +1611,9 @@ bool GlobedGJBGL::playSelfEmote(uint32_t id) {
     }
     g_lastEmoteTime = now;
 
-    fields.m_ghost->player1()->playEmote(id);
+    if (fields.m_ghost) {
+        fields.m_ghost->player1()->playEmote(id);
+    }
 
     NetworkManagerImpl::get().sendQuickChat(id);
 

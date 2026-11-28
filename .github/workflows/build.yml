@@ -37,7 +37,8 @@ jobs:
         with:
           target: ${{ matrix.config.target }}
           upload: true
-          sdk: 'latest'
+          # TODO: temp header fix before v6.0.1
+          sdk: 'nightly'
           export-pdb: true
           build-config: ${{ matrix.config.target == 'win' && 'RelWithDebInfo' || 'Release' }}
           configure-args: '-DGLOBED_RELEASE=ON'

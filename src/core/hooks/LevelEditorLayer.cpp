@@ -14,6 +14,7 @@ struct GLOBED_MODIFY_ATTR HookedEditorLayer : geode::Modify<HookedEditorLayer, L
         if (!LevelEditorLayer::init(level, a)) return false;
 
         gjbgl->setupPostInit();
+        gjbgl->setupPostLevelLoad();
 
         return true;
     }

@@ -45,6 +45,7 @@ struct GLOBED_MODIFY_ATTR GlobedGJBGL : geode::Modify<GlobedGJBGL, GJBaseGameLay
         Interpolator m_interpolator;
         VectorSpeedTracker m_cameraTracker;
         std::unordered_map<int, std::shared_ptr<RemotePlayer>> m_players;
+        std::unordered_set<int> m_deferredPlayerJoins;
         std::shared_ptr<RemotePlayer> m_ghost; // player that always follows the local player
         std::vector<int> m_unknownPlayers;
         float m_lastDataRequest = 0.f;
@@ -74,6 +75,7 @@ struct GLOBED_MODIFY_ATTR GlobedGJBGL : geode::Modify<GlobedGJBGL, GJBaseGameLay
         bool m_deafened = false;
         bool m_showingNoticeAlert = false;
         bool m_spectating = false;
+        bool m_setupCompleted = false;
         BoolExt m_didJustJump1, m_didJustJump2;
 
         CCNode* m_playerNode = nullptr;
@@ -199,6 +201,8 @@ private:
     void fixProgressBar(float percent);
 
     void updateRemotePlayers(float dt);
+
+    void doCreatePlayer(int playerId);
 };
 
 void setPlayerHidden(PlayerObject* obj, bool hidden);

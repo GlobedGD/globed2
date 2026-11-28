@@ -1,3 +1,11 @@
+## v2.3.1
+
+* Fix crash during preloading on Android32
+* Fix platformer saves being broken and sometimes crashing the game when connected to a server
+* Fix 2-player mode buttons being always visible and allowing you to show a popup to any person
+* Fix numbers being impossible to type in some text inputs
+* Prompt to refresh login when an authentication error happens
+
 ## v2.3.0
 
 * Geometry Dash v2.2091 support
