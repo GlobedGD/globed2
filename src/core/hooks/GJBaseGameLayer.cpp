@@ -132,6 +132,11 @@ void GlobedGJBGL::setupPostInit() {
     // which fucks up some of our updates, so we have this flag that is set only after init actually completes.
     fields.m_initCompleted = true;
 
+    if (fields.m_delayedPostLoadActions) {
+        this->doPostLoadActions();
+        fields.m_delayedPostLoadActions = false;
+    }
+
     Core::get().onJoinLevelPostInit(this);
 }
 
@@ -502,6 +507,16 @@ static StringSet findGlobedTags(GJBaseGameLayer* layer) {
 }
 
 void GlobedGJBGL::setupPostLevelLoad() {
+    auto& fields = *m_fields.self();
+    if (fields.m_initCompleted) {
+        this->doPostLoadActions();
+    } else {
+        // on vanilla levels this is called earlier than playlayer init finishes, so we defer
+        fields.m_delayedPostLoadActions = true;
+    }
+}
+
+void GlobedGJBGL::doPostLoadActions() {
     auto& fields = *m_fields.self();
     fields.m_setupCompleted = true;
 

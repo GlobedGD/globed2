@@ -26,6 +26,7 @@ struct GLOBED_MODIFY_ATTR GlobedGJBGL : geode::Modify<GlobedGJBGL, GJBaseGameLay
 
         bool m_active = false;
         bool m_initCompleted = false;
+        bool m_delayedPostLoadActions = false;
         bool m_cleanedUp = false;
         bool m_editor = false;
         bool m_quitting = false;
@@ -203,6 +204,7 @@ private:
     void updateRemotePlayers(float dt);
 
     void doCreatePlayer(int playerId);
+    void doPostLoadActions();
 };
 
 void setPlayerHidden(PlayerObject* obj, bool hidden);
