@@ -390,6 +390,7 @@ def main(build: Build):
         "mac": REQUIRED_GD_VERSION,
         "ios": REQUIRED_GD_VERSION
     }
+    assert "geode" in build.mod_json
 
     build.add_geode_dep("geode.node-ids", ">=v1.10.0")
     build.add_geode_dep("prevter.imageplus", {
