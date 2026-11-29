@@ -383,6 +383,8 @@ def main(build: Build):
     # allow any geode version, since we earlier verified that it's at least the required version
     if not gc.release:
         build.relax_geode_requirement()
+    else:
+        build.mod_json["geode"] = config.get_sdk_version()
 
     build.mod_json["gd"] = {
         "win": REQUIRED_GD_VERSION,
@@ -390,7 +392,6 @@ def main(build: Build):
         "mac": REQUIRED_GD_VERSION,
         "ios": REQUIRED_GD_VERSION
     }
-    assert "geode" in build.mod_json
 
     build.add_geode_dep("geode.node-ids", ">=v1.10.0")
     build.add_geode_dep("prevter.imageplus", {
