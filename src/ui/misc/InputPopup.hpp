@@ -32,7 +32,6 @@ protected:
     geode::Ref<geode::TextInput> m_input;
     geode::Button* m_submitBtn;
     geode::Function<void(InputPopupOutcome)> m_callback;
-    cocos2d::CCSize m_mySize{};
     std::string m_defaultText;
     size_t m_maxCharCount = 0;
 

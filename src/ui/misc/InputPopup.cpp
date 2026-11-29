@@ -32,19 +32,21 @@ bool InputPopup::init(const char* font) {
 }
 
 void InputPopup::show() {
-    if (m_mySize.width == 0.f) {
+    if (m_size.width == 0.f) {
         // try to automatically determine the size based on other parameters, although not very good
-        m_mySize.width = std::clamp(m_maxCharCount * 10.f, 160.f, 400.f);
+        m_size.width = std::clamp(m_maxCharCount * 10.f, 160.f, 400.f);
     }
 
-    m_mySize.height = 120.f;
+    m_size.height = 120.f;
 
-    m_input->setContentWidth(m_mySize.width - 30.f);
-    m_input->setPosition(m_mySize.width / 2.f, m_mySize.height / 2.f + 5.f);
+    m_input->setContentWidth(m_size.width - 30.f);
+    m_input->setPosition(m_size.width / 2.f, m_size.height / 2.f + 5.f);
     m_input->setString(m_defaultText);
-    m_submitBtn->setPosition(m_mySize.width / 2.f, 24.f);
-    m_mainLayer->setContentSize(m_mySize); // evil
+    m_submitBtn->setPosition(m_size.width / 2.f, 24.f);
+    m_mainLayer->setContentSize(m_size); // evil
     m_mainLayer->updateLayout();
+
+    m_title->setLimitLabelWidth(m_size.width - 20.f, 0.7f, 0.1f);
 
     BasePopup::show();
 }
@@ -79,7 +81,7 @@ void InputPopup::setCallback(geode::Function<void(InputPopupOutcome)> callback) 
 }
 
 void InputPopup::setWidth(float width) {
-    m_mySize.width = width;
+    m_size.width = width;
 }
 
 void InputPopup::onClose(cocos2d::CCObject*) {
