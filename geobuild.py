@@ -20,6 +20,8 @@ import os
 
 # minimum required geode, can be a commit or a tag
 REQUIRED_GEODE_VERSION = "v6.1.0"
+REQUIRED_GD_VERSION = "2.2091"
+
 XTLS_VERSION = "v1.0.0"
 QUNET_VERSION = "v1.0.1"
 SERVER_SHARED_VERSION = "v10"
@@ -375,12 +377,19 @@ def main(build: Build):
             build.add_definition("GLOBED_VOICE_CAN_TALK", "1")
 
     # Add geode dependencies
-    build.enable_mod_json_generation("mod.json.template")
+    build.enable_mod_json_generation("mod.template.json")
     assert build.mod_json is not None # for type checkers
 
     # allow any geode version, since we earlier verified that it's at least the required version
     if not gc.release:
         build.relax_geode_requirement()
+
+    build.mod_json["gd"] = {
+        "win": REQUIRED_GD_VERSION,
+        "android": REQUIRED_GD_VERSION,
+        "mac": REQUIRED_GD_VERSION,
+        "ios": REQUIRED_GD_VERSION
+    }
 
     build.add_geode_dep("geode.node-ids", ">=v1.10.0")
     build.add_geode_dep("prevter.imageplus", {
