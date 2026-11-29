@@ -4,6 +4,7 @@
 * Fix platformer saves being broken and sometimes crashing the game when connected to a server
 * Fix 2-player mode buttons being always visible and allowing you to show a popup to any person
 * Fix numbers being impossible to type in some text inputs
+* Fix crash in settings on MacOS (by requiring Geode v6.1.0+, which fixes this)
 * Prompt to refresh login when an authentication error happens
 
 ## v2.3.0
