@@ -49,7 +49,7 @@ struct GLOBED_MODIFY_ATTR SCPlayLayerHook : geode::Modify<SCPlayLayerHook, PlayL
 
         if (!fields.m_hasScriptObjects) {
             log::debug("No script objects, disabling module");
-            (void) ScriptingModule::get().disable();
+            ScriptingModule::get().disable();
             return;
         }
 

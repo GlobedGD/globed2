@@ -55,7 +55,7 @@ struct GLOBED_MODIFY_ATTR UIHookedPauseLayer : Modify<UIHookedPauseLayer, PauseL
 
         auto menu = Build<CancellableMenu>::create()
             .id("playerlist-menu"_spr)
-            .parent(this)
+            .parent(m_mainLayer)
             .pos(winSize.width - 52.f, 24.f)
             .anchorPoint(0.5f, 0.f)
             .contentSize(48.f, winSize.height - 48.f)
