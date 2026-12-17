@@ -49,6 +49,7 @@ struct GLOBED_MODIFY_ATTR GlobedGJBGL : geode::Modify<GlobedGJBGL, GJBaseGameLay
         std::unordered_set<int> m_deferredPlayerJoins;
         std::shared_ptr<RemotePlayer> m_ghost; // player that always follows the local player
         std::vector<int> m_unknownPlayers;
+        RoomSettings m_roomSettings{}; // cached room settings
         float m_lastDataRequest = 0.f;
         MessageListener<msg::LevelDataMessage> m_levelDataListener;
         MessageListener<msg::LevelMetaMessage> m_levelMetaListener;
@@ -57,6 +58,7 @@ struct GLOBED_MODIFY_ATTR GlobedGJBGL : geode::Modify<GlobedGJBGL, GJBaseGameLay
         MessageListener<msg::ChatNotPermittedMessage> m_mutedListener;
         MessageListener<msg::JoinSessionFailedMessage> m_joinFailedListener;
         MessageListener<msg::DiscordLinkStateMessage> m_discordStateListener;
+        MessageListener<msg::RoomStateMessage> m_roomStateListener;
         geode::ListenerHandle m_displayDataListener;
 
         uint8_t m_deathCount = 0;

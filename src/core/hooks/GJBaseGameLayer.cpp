@@ -98,7 +98,9 @@ void GlobedGJBGL::setupPreInit(GJGameLevel* level, bool editor) {
     nm.invalidateIcons();
 
     if (fields.m_active) {
-        RoomManager::get().joinLevel(level, levelId);
+        auto& rm = RoomManager::get();
+        rm.joinLevel(level, levelId);
+        fields.m_roomSettings = rm.getSettings();
         Core::get().onJoinLevel(this, level, editor);
     }
 
@@ -369,6 +371,11 @@ void GlobedGJBGL::setupListeners() {
         }
     });
 
+    fields.m_roomStateListener = nm.listen<msg::RoomStateMessage>([this](const msg::RoomStateMessage& msg) {
+        auto& rm = RoomManager::get();
+        m_fields->m_roomSettings = rm.getSettings();
+    }, Priority::Late);
+
     fields.m_displayDataListener = DisplayDataRefreshedEvent::listen([this](const auto& ev) {
         this->onDisplayDataRefreshed(ev);
     });
@@ -618,7 +625,7 @@ void GlobedGJBGL::selPreUpdate(float tsdt) {
     // }
 
     // refresh teams if needed
-    if (rm.getSettings().teams) {
+    if (fields.m_roomSettings.teams) {
         if (fields.m_timeCounter - fields.m_lastTeamRefresh > 10.f) {
             NetworkManagerImpl::get().sendGetTeamMembers();
             fields.m_lastTeamRefresh = fields.m_timeCounter;
@@ -698,7 +705,7 @@ void GlobedGJBGL::updateRemotePlayers(float dt) {
                 // if outdated and we received layer 1 data, update from there
                 player->initData(*pcm.get(playerId), false);
             }
-        } else if (!player->isTeamInitialized() && rm.getSettings().teams) {
+        } else if (!player->isTeamInitialized() && fields.m_roomSettings.teams) {
             if (auto teamId = rm.getTeamIdForPlayer(playerId)) {
                 player->updateTeam(*teamId);
             } else {
