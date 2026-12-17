@@ -47,6 +47,8 @@ static struct {
     Instant postSendPlayerData;
     Instant postPeriodicalUpdate;
     Instant postPostUpdateEnd;
+    Instant preRender;
+    Instant postRender;
 } g_profilerFrame;
 
 static int myAccountId() {
@@ -783,11 +785,14 @@ void GlobedGJBGL::selPostUpdate(float dt) {
     Core::get().onUpdate(this, dt);
 
     g_profilerFrame.postPostUpdateEnd = Instant::now();
+}
 
+void GlobedGJBGL::finishProfilerFrame() {
+    auto& fields = *m_fields.self();
     if (fields.m_profilerOverlay) {
         auto& fr = g_profilerFrame;
 
-        auto totalTime = fr.postPostUpdateEnd.durationSince(fr.start);
+        auto totalTime = fr.postRender.durationSince(fr.start);
         fields.m_profilerOverlay->updateWithFrame(ProfilerFrame {
             .totalTime = totalTime,
             .samples = {
@@ -799,6 +804,7 @@ void GlobedGJBGL::selPostUpdate(float dt) {
                 ProfilerSample { "Send Data", fr.postRPUpdate, fr.postSendPlayerData, "#fb8c00" },
                 ProfilerSample { "Periodical Upd", fr.postSendPlayerData, fr.postPeriodicalUpdate, "#e91e63" },
                 ProfilerSample { "Post Misc", fr.postPeriodicalUpdate, fr.postPostUpdateEnd, "#455a64" },
+                ProfilerSample { "Render", fr.preRender, fr.postRender, "#ae00ff" },
             }
         });
     }
@@ -1032,13 +1038,13 @@ PlayerState GlobedGJBGL::getPlayerState() {
             ed.accelerating = obj->m_isAccelerating;
             ed.acceleration = obj->m_accelerationOrSpeed;
             ed.fallStartY = obj->m_fallStartY;
-            ed.isOnGround2 = obj->m_isOnGround2;
+            ed.isOnGround2 = obj->m_touchingGround;
             ed.gravityMod = obj->m_gravityMod;
             ed.gravity = obj->m_gravity;
             ed.touchedPad = obj->m_touchedPad;
-            ed.maybeFalling = obj->m_maybeIsFalling;
+            ed.maybeFalling = obj->m_hasStartedFalling;
             ed.fallSpeed = obj->m_fallSpeed;
-            ed.isOnGround4 = obj->m_isOnGround4;
+            ed.isOnGround4 = obj->m_wasTouchingGround;
 
             out.extData = ed;
         }
@@ -1497,6 +1503,13 @@ void GlobedGJBGL::updateCamera(float dt) {
     m_player1->setPosition(pl->getPosition());
     GJBaseGameLayer::updateCamera(dt);
     m_player1->setPosition(prevPos);
+}
+
+void GlobedGJBGL::visit() {
+    g_profilerFrame.preRender = Instant::now();
+    GJBaseGameLayer::visit();
+    g_profilerFrame.postRender = Instant::now();
+    this->finishProfilerFrame();
 }
 
 void GlobedGJBGL::onLevelDataReceived(const msg::LevelDataMessage& message) {

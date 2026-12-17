@@ -165,12 +165,12 @@ void TwoPlayerModule::updateFromLinkedPlayer(PlayerObject* local, VisualPlayer* 
     local->m_fallStartY = linked->m_fallStartY;
     local->m_gravity = linked->m_gravity;
     local->m_gravityMod = linked->m_gravityMod;
-    local->m_isOnGround2 = linked->m_isOnGround2;
+    local->m_touchingGround = linked->m_touchingGround;
     local->m_touchedPad = linked->m_touchedPad;
     local->m_isUpsideDown = linked->m_isUpsideDown;
-    local->m_maybeIsFalling = linked->m_maybeIsFalling;
+    local->m_hasStartedFalling = linked->m_hasStartedFalling;
     local->m_fallSpeed = linked->m_fallSpeed;
-    local->m_isOnGround4 = linked->m_isOnGround4;
+    local->m_wasTouchingGround = linked->m_wasTouchingGround;
     local->setPosition(pos);
 
     // TODO: doesnt work

@@ -120,6 +120,9 @@ struct GLOBED_MODIFY_ATTR GlobedGJBGL : geode::Modify<GlobedGJBGL, GJBaseGameLay
     $override
     void updateCamera(float dt);
 
+    $override
+    void visit();
+
     void onEnterHook();
 
     // Schedules
@@ -207,6 +210,7 @@ private:
 
     void doCreatePlayer(int playerId);
     void doPostLoadActions();
+    void finishProfilerFrame();
 };
 
 void setPlayerHidden(PlayerObject* obj, bool hidden);

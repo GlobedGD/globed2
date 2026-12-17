@@ -135,6 +135,8 @@ void ProfilerOverlay::addNewEntryToLegend(std::string_view name, cocos2d::ccColo
         .parent(m_legend)
         .collect();
 
+    container->layout()->setMainAxisAlignment(MainAxisAlignment::Start);
+
     Build<CCLayerColor>::create(ccc4BFromccc4F(color))
         .contentSize({5.f, 5.f})
         .parent(container);
