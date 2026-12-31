@@ -83,7 +83,7 @@ struct GLOBED_NOVTABLE SoftModule {
     }
 
     void claimPatch(geode::Patch* patch) {
-        return claimPatches(std::span{&patch, 1});
+        return claimPatches(std::vector<geode::Patch*>{patch});
     }
 
     void claimPatches(std::vector<geode::Patch*> patches) {

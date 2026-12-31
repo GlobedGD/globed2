@@ -1,6 +1,5 @@
 #include "GlobalTriggersModule.hpp"
 
-#include <globed/core/Core.hpp>
 #include <core/net/NetworkManagerImpl.hpp>
 #include <core/hooks/GJBaseGameLayer.hpp>
 #include "hooks/GJBaseGameLayer.hpp"
